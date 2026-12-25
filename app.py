@@ -533,144 +533,266 @@ if st.session_state.submitted:
         )
 
 
-    # ---------------- PDF REPORT ----------------
 
-    st.divider()
+# ---------------- PROFESSIONAL PDF REPORT ----------------
 
-    st.header("📄 Download Fest Report")
+st.divider()
+st.header("📄 Download Professional Fest Report")
 
-    def create_pdf():
+def create_pdf():
 
-        buffer = BytesIO()
+    buffer = BytesIO()
 
-        pdf = SimpleDocTemplate(
-            buffer,
-            pagesize=letter
-        )
-
-        styles = getSampleStyleSheet()
-
-        content = []
-
-        content.append(
-            Paragraph("AI EVENT PLANNER REPORT", styles["Title"])
-        )
-
-        content.append(Spacer(1, 20))
-
-        content.append(
-            Paragraph(
-                f"<b>Fest Name:</b> {details['fest_name']}",
-                styles["Normal"]
-            )
-        )
-
-        content.append(
-            Paragraph(
-                f"<b>Budget:</b> Rs. {details['budget']:,}",
-                styles["Normal"]
-            )
-        )
-
-        content.append(
-            Paragraph(
-                f"<b>Duration:</b> {details['days']} Days",
-                styles["Normal"]
-            )
-        )
-
-        content.append(
-            Paragraph(
-                f"<b>Participants:</b> {details['participants']}",
-                styles["Normal"]
-            )
-        )
-
-        content.append(Spacer(1, 15))
-
-        content.append(
-            Paragraph("Selected Club Events", styles["Heading2"])
-        )
-
-        for club in details["clubs"]:
-
-            content.append(
-                Paragraph(f"<b>{club}</b>", styles["Normal"])
-            )
-
-            unique_events = list(
-                dict.fromkeys(selected_events[club])
-            )
-
-            if unique_events:
-                for event in unique_events:
-                    content.append(
-                        Paragraph(f"- {event}", styles["Normal"])
-                    )
-            else:
-                content.append(
-                    Paragraph("No events selected", styles["Normal"])
-                )
-
-            content.append(Spacer(1, 8))
-
-        content.append(
-            Paragraph("Budget Breakdown", styles["Heading2"])
-        )
-
-        table_data = [
-            ["Category", "Percentage", "Amount"]
-        ]
-
-        for row in budget_data:
-            table_data.append([
-                row["Category"],
-                row["Percentage"],
-                f"Rs. {row['Amount (₹)']:,.0f}"
-            ])
-
-        budget_table = Table(table_data)
-
-        budget_table.setStyle(
-            TableStyle([
-                ("BACKGROUND", (0, 0), (-1, 0), colors.lightblue),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.black),
-                ("GRID", (0, 0), (-1, -1), 1, colors.grey),
-                ("PADDING", (0, 0), (-1, -1), 8),
-            ])
-        )
-
-        content.append(budget_table)
-
-        content.append(Spacer(1, 15))
-
-        content.append(
-            Paragraph(
-                f"<b>Total Budget:</b> Rs. {details['budget']:,}",
-                styles["Normal"]
-            )
-        )
-
-        content.append(
-            Paragraph(
-                f"<b>Remaining Budget:</b> Rs. {remaining_budget:,.0f}",
-                styles["Normal"]
-            )
-        )
-
-        pdf.build(content)
-
-        buffer.seek(0)
-
-        return buffer
-
-    pdf_file = create_pdf()
-
-    st.download_button(
-        label="📥 Download PDF Report",
-        data=pdf_file,
-        file_name="College_Fest_Report.pdf",
-        mime="application/pdf"
+    pdf = SimpleDocTemplate(
+        buffer,
+        pagesize=letter,
+        rightMargin=40,
+        leftMargin=40,
+        topMargin=65,
+        bottomMargin=45
     )
 
-    st.success("Your Fest Planner is Ready! 🎉")
+    styles = getSampleStyleSheet()
+
+    title_style = ParagraphStyle(
+        "CustomTitle",
+        parent=styles["Title"],
+        fontSize=23,
+        textColor=colors.HexColor("#4338CA"),
+        alignment=1,
+        spaceAfter=12
+    )
+
+    heading_style = ParagraphStyle(
+        "SectionHeading",
+        parent=styles["Heading2"],
+        fontSize=14,
+        textColor=colors.HexColor("#4338CA"),
+        spaceBefore=15,
+        spaceAfter=10
+    )
+
+    normal_style = ParagraphStyle(
+        "CustomNormal",
+        parent=styles["Normal"],
+        fontSize=10,
+        leading=16
+    )
+
+    content = []
+
+    # TITLE
+
+    content.append(
+        Paragraph("COLLEGE FEST REPORT", title_style)
+    )
+
+    content.append(
+        Paragraph(
+            "AI Event Planner | Event Management Report",
+            normal_style
+        )
+    )
+
+    content.append(Spacer(1, 20))
+
+    # FEST DETAILS
+
+    content.append(
+        Paragraph("1. FEST DETAILS", heading_style)
+    )
+
+    details_data = [
+        ["Fest Name", str(details["fest_name"])],
+        ["Total Budget", f"Rs. {details['budget']:,}"],
+        ["Duration", f"{details['days']} Days"],
+        ["Participants", str(details["participants"])],
+        ["Selected Clubs", ", ".join(details["clubs"])]
+    ]
+
+    details_table = Table(
+        details_data,
+        colWidths=[140, 350]
+    )
+
+    details_table.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (0, -1),
+         colors.HexColor("#E0E7FF")),
+        ("TEXTCOLOR", (0, 0), (-1, -1),
+         colors.HexColor("#1E293B")),
+        ("GRID", (0, 0), (-1, -1), 0.5,
+         colors.HexColor("#CBD5E1")),
+        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+        ("PADDING", (0, 0), (-1, -1), 9),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE")
+    ]))
+
+    content.append(details_table)
+
+    # SELECTED EVENTS
+
+    content.append(
+        Paragraph("2. SELECTED CLUB EVENTS", heading_style)
+    )
+
+    event_data = [["Club Name", "Selected Events"]]
+
+    for club in details["clubs"]:
+
+        unique_events = list(
+            dict.fromkeys(selected_events[club])
+        )
+
+        event_text = (
+            ", ".join(unique_events)
+            if unique_events
+            else "No events selected"
+        )
+
+        event_data.append([
+            club,
+            Paragraph(event_text, normal_style)
+        ])
+
+    event_table = Table(
+        event_data,
+        colWidths=[140, 350]
+    )
+
+    event_table.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0),
+         colors.HexColor("#4338CA")),
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+        ("GRID", (0, 0), (-1, -1), 0.5,
+         colors.HexColor("#CBD5E1")),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -1),
+         [colors.white, colors.HexColor("#F1F5F9")]),
+        ("PADDING", (0, 0), (-1, -1), 9),
+        ("VALIGN", (0, 0), (-1, -1), "TOP")
+    ]))
+
+    content.append(event_table)
+
+    # BUDGET DETAILS
+
+    content.append(
+        Paragraph("3. BUDGET BREAKDOWN", heading_style)
+    )
+
+    budget_table_data = [
+        ["Category", "Percentage", "Amount"]
+    ]
+
+    for row in budget_data:
+
+        budget_table_data.append([
+            row["Category"],
+            row["Percentage"],
+            f"Rs. {row['Amount (₹)']:,.0f}"
+        ])
+
+    budget_table = Table(
+        budget_table_data,
+        colWidths=[180, 130, 180]
+    )
+
+    budget_table.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0),
+         colors.HexColor("#4338CA")),
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+        ("GRID", (0, 0), (-1, -1), 0.5,
+         colors.HexColor("#CBD5E1")),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -1),
+         [colors.white, colors.HexColor("#F1F5F9")]),
+        ("PADDING", (0, 0), (-1, -1), 9)
+    ]))
+
+    content.append(budget_table)
+
+    # BUDGET SUMMARY
+
+    allocated = sum(
+        row["Amount (₹)"] for row in budget_data
+    )
+
+    remaining = details["budget"] - allocated
+
+    content.append(
+        Paragraph("4. BUDGET SUMMARY", heading_style)
+    )
+
+    summary_data = [
+        ["Total Budget", f"Rs. {details['budget']:,.0f}"],
+        ["Allocated Budget", f"Rs. {allocated:,.0f}"],
+        ["Remaining Budget", f"Rs. {remaining:,.0f}"]
+    ]
+
+    summary_table = Table(
+        summary_data,
+        colWidths=[240, 250]
+    )
+
+    summary_table.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1),
+         colors.HexColor("#E0E7FF")),
+        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+        ("TEXTCOLOR", (0, 0), (-1, -1),
+         colors.HexColor("#1E293B")),
+        ("GRID", (0, 0), (-1, -1), 0.5,
+         colors.HexColor("#CBD5E1")),
+        ("PADDING", (0, 0), (-1, -1), 10)
+    ]))
+
+    content.append(summary_table)
+
+    # FOOTER
+
+    def add_footer(canvas, doc):
+
+        canvas.saveState()
+
+        canvas.setStrokeColor(
+            colors.HexColor("#4338CA")
+        )
+
+        canvas.line(40, 32, 570, 32)
+
+        canvas.setFont("Helvetica", 8)
+
+        canvas.setFillColor(
+            colors.HexColor("#64748B")
+        )
+
+        canvas.drawString(
+            40, 20, "AI Event Planner - College Fest Report"
+        )
+
+        canvas.drawRightString(
+            570, 20, f"Page {doc.page}"
+        )
+
+        canvas.restoreState()
+
+    pdf.build(
+        content,
+        onFirstPage=add_footer,
+        onLaterPages=add_footer
+    )
+
+    buffer.seek(0)
+
+    return buffer
+
+
+pdf_file = create_pdf()
+
+st.download_button(
+    label="📥 Download Professional PDF Report",
+    data=pdf_file,
+    file_name="Professional_College_Fest_Report.pdf",
+    mime="application/pdf"
+)
+
+  
