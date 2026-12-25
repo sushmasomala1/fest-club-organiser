@@ -6,20 +6,28 @@ from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen import canvas
 from google import genai
 
-
+# Page Configuration
 st.set_page_config(
     page_title="AI Event Planner",
     page_icon="🎉",
     layout="wide"
 )
 
+# Title
 st.title("🎉 AI Event Planner")
 st.subheader("College Fest Planning System")
 
-st.write("Plan your college fest easily with AI-powered event suggestions!")
+st.write(
+    "Plan your college fest easily with AI-powered event suggestions!"
+)
 
-# Club event suggestions
+# Club Event Suggestions (Fallback)
 event_suggestions = {
+    "Sports Club": [
+        "Cricket Tournament",
+        "Football Match",
+        "Volleyball"
+    ],
     "Technical Club": [
         "Hackathon",
         "Coding Competition",
@@ -30,10 +38,10 @@ event_suggestions = {
         "Singing Competition",
         "Drama"
     ],
-    "Sports Club": [
-        "Cricket Tournament",
-        "Football Match",
-        "Volleyball"
+    "Arts Club": [
+        "Painting Competition",
+        "Drawing Competition",
+        "Poster Making"
     ],
     "Literary Club": [
         "Debate Competition",
@@ -44,18 +52,13 @@ event_suggestions = {
         "Photography Contest",
         "Reel Making",
         "Photo Exhibition"
-    ],
-    "Arts Club": [
-        "Painting Competition",
-        "Drawing Competition",
-        "Poster Making"
     ]
 }
 
 # Event Form
-with st.form("event_form"):
+st.subheader("📝 Enter Event Details")
 
-    st.subheader("📝 Enter Event Details")
+with st.form("event_form"):
 
     fest_name = st.text_input("Fest Name")
 
@@ -87,13 +90,14 @@ with st.form("event_form"):
     )
 
 
-# Dashboard
+# Process Submitted Details
 if submit:
 
     if fest_name.strip() and clubs:
 
         st.success("Event Details Submitted Successfully!")
 
+        # Dashboard
         st.title("🎉 AI Event Planner Dashboard")
 
         st.subheader("📊 Event Overview")
@@ -103,7 +107,7 @@ if submit:
         with col1:
             st.metric(
                 "💰 Total Budget",
-                f"₹{budget:,}"
+                f"₹{budget:,.0f}"
             )
 
         with col2:
@@ -115,43 +119,58 @@ if submit:
         with col3:
             st.metric(
                 "👥 Participants",
-                participants
+                f"{participants:,}"
             )
 
         st.info(f"Fest Name: {fest_name}")
 
-       # Gemini AI Event Suggestions
+        # Gemini AI Suggestions
+        st.subheader("🤖 Gemini AI Event Suggestions")
 
-st.subheader("🤖 Gemini AI Event Suggestions")
+        try:
 
-try:
-    client = genai.Client(
-        api_key=st.secrets["GEMINI_API_KEY"]
-    )
+            api_key = st.secrets["GEMINI_API_KEY"]
 
-    prompt = f"""
-    You are a college fest event planner.
+            client = genai.Client(api_key=api_key)
 
-    Fest Name: {fest_name}
-    Budget: Rs. {budget}
-    Duration: {days} days
-    Participants: {participants}
-    Selected Clubs: {clubs}
+            prompt = f"""
+            You are an expert college fest event planner.
 
-    Suggest 3 creative events for each club.
-    Include a short description and estimated cost.
-    Keep suggestions within the available budget.
-    """
+            Fest Name: {fest_name}
+            Total Budget: Rs. {budget}
+            Duration: {days} days
+            Expected Participants: {participants}
+            Selected Clubs: {clubs}
 
-    response = client.models.generate_content(
-        model="gemini-2.5-flash",
-        contents=prompt
-    )
+            Generate 3 creative and practical event suggestions
+            for each selected club.
 
-    st.write(response.text)
+            For every event provide:
+            1. Event name
+            2. Short description
+            3. Estimated cost
 
-except Exception as e:
-    st.error("Gemini AI Error. Please check API settings.")
+            Keep the total estimated costs within the
+            available budget.
+
+            Format the answer clearly with club headings.
+            """
+
+            response = client.models.generate_content(
+                model="gemini-2.5-flash",
+                contents=prompt
+            )
+
+            if response.text:
+                st.write(response.text)
+            else:
+                st.warning("AI did not return any suggestions.")
+
+        except Exception:
+            st.error(
+                "Gemini AI connection failed. "
+                "Please check your API key and model availability."
+            )
 
         # Selected Clubs
         st.subheader("🎯 Selected Clubs")
@@ -179,12 +198,14 @@ except Exception as e:
         })
 
         st.bar_chart(
-            budget_data.set_index("Category")
+            budget_data.set_index("Category"),
+            horizontal=True
         )
 
         st.dataframe(
             budget_data,
-            use_container_width=True
+            use_container_width=True,
+            hide_index=True
         )
 
         # PDF Report
@@ -197,6 +218,8 @@ except Exception as e:
             pagesize=A4
         )
 
+        pdf.setTitle("AI Event Planner Report")
+
         pdf.setFont("Helvetica-Bold", 18)
 
         pdf.drawString(
@@ -206,11 +229,11 @@ except Exception as e:
 
         pdf.setFont("Helvetica", 12)
 
-        y = 750
+        y = 755
 
         details = [
             f"Fest Name: {fest_name}",
-            f"Total Budget: Rs. {budget}",
+            f"Total Budget: Rs. {budget:,.0f}",
             f"Duration: {days} Days",
             f"Participants: {participants}",
             "",
@@ -224,35 +247,19 @@ except Exception as e:
 
         for club in clubs:
 
-            pdf.drawString(
-                70, y,
-                club
-            )
-
-            y -= 25
-
-            for event in event_suggestions[club]:
-
-                pdf.drawString(
-                    90, y,
-                    "- " + event
-                )
-
-                y -= 20
+            pdf.drawString(70, y, club)
+            y -= 22
 
         y -= 10
 
-        pdf.drawString(
-            50, y,
-            "Budget Breakdown:"
-        )
-
+        pdf.drawString(50, y, "Budget Breakdown:")
         y -= 25
 
-        for index, row in budget_data.iterrows():
+        for _, row in budget_data.iterrows():
 
             pdf.drawString(
-                70, y,
+                70,
+                y,
                 f"{row['Category']}: Rs. {row['Amount']:,.2f}"
             )
 
