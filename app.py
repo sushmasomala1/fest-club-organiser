@@ -33,6 +33,17 @@ with st.form("event_form"):
         min_value=1,
         value=100
     )
+clubs = st.multiselect(
+        "Choose participating clubs",
+        [
+            "Technical Club",
+            "Cultural Club",
+            "Sports Club",
+            "Music Club",
+            "Photography Club"
+        ]
+)
+
     submit = st.form_submit_button("Submit Event Details")
 
 if submit:
@@ -65,16 +76,7 @@ if submit:
 
     st.subheader("🎯 Select Clubs")
 
-    clubs = st.multiselect(
-        "Choose participating clubs",
-        [
-            "Technical Club",
-            "Cultural Club",
-            "Sports Club",
-            "Music Club",
-            "Photography Club"
-        ]
-    )
+    
 
     
 
