@@ -788,11 +788,12 @@ def create_pdf():
 
 pdf_file = create_pdf()
 
-st.download_button(
-    label="📥 Download Professional PDF Report",
-    data=pdf_file,
-    file_name="Professional_College_Fest_Report.pdf",
-    mime="application/pdf"
-)
+if pdf_file:
+    st.download_button(
+        label="📥 Download PDF Report",
+        data=pdf_file,
+        file_name="College_Fest_Report.pdf",
+        mime="application/pdf"
+    )
 
-  
+
