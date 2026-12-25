@@ -48,9 +48,7 @@ with st.form("event_form"):
 
 if submit:
     st.success("Event Details Submitted Successfully!")
-if submit:
 
-    st.success("Event Details Submitted Successfully!")
 
     st.write("Fest Name:", fest_name)
     st.write("Total Budget: ₹", budget)
@@ -72,15 +70,8 @@ if submit:
     st.write("Management Budget: ₹", management)
 
     st.success("Total Budget Allocated: ₹" + str(budget))
-
-
     
-
-    st.subheader("🎯 Select Clubs")
-
-    
-
-    
+st.subheader("🎯 Select Clubs")
 
 event_suggestions = {
     "Technical Club": [
@@ -108,37 +99,10 @@ event_suggestions = {
     ]
 }
 
-
-
-
-if submit:
-
-    st.success("Event Details Submitted Successfully!")
-
-    st.write("Fest Name:", fest_name)
-    st.write("Budget: ₹", budget)
-    st.write("Number of Days:", days)
-    st.write("Participants:", participants)
-    st.subheader("🤖 AI Event Suggestions")
-
-    for club in clubs:
-        st.write("###", club)
-
-        for event in event_suggestions[club]:
-            st.write("🎉", event)
-
-
-    st.subheader("🎯 Selected Clubs")
-
-    if clubs:
-        for club in clubs:
-            st.write("✅", club)
-    else:
-        st.warning("Please select at least one club.")
-
-
-
-    
+clubs = st.multiselect(
+    "Choose participating clubs",
+    list(event_suggestions.keys())
+)
 
 if submit:
     if fest_name.strip():
@@ -150,5 +114,43 @@ if submit:
         st.write("Duration:", days, "Days")
         st.write("Participants:", participants)
 
+        st.subheader("🤖 AI Event Suggestions")
+
+        for club in clubs:
+            st.write("###", club)
+
+            for event in event_suggestions[club]:
+                st.write("🎉", event)
+
+        st.subheader("🎯 Selected Clubs")
+
+        if clubs:
+            for club in clubs:
+                st.write("✅", club)
+        else:
+            st.warning("Please select at least one club.")
+
+        st.header("💰 Budget Planner")
+
+        decoration = budget * 0.20
+        food = budget * 0.30
+        prizes = budget * 0.20
+        marketing = budget * 0.10
+        management = budget * 0.20
+
+        st.write("Decoration Budget: ₹", decoration)
+        st.write("Food Budget: ₹", food)
+        st.write("Prizes Budget: ₹", prizes)
+        st.write("Marketing Budget: ₹", marketing)
+        st.write("Management Budget: ₹", management)
+
+        st.success("Total Budget Allocated: ₹" + str(budget))
+
     else:
         st.warning("Please enter Fest Name.")
+
+
+
+    
+
+    
