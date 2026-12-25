@@ -78,11 +78,22 @@ if submit:
 
         st.subheader("📋 Fest Details")
 
-        st.write("Fest Name:", fest_name)
-        st.write("Budget: ₹", budget)
-        st.write("Duration:", days, "Days")
-        st.write("Participants:", participants)
+        st.title("🎉 AI Event Planner Dashboard")
 
+st.subheader("📊 Event Overview")
+
+col1, col2, col3 = st.columns(3)
+
+with col1:
+    st.metric("💰 Total Budget", f"₹{budget:,}")
+
+with col2:
+    st.metric("📅 Duration", f"{days} Days")
+
+with col3:
+    st.metric("👥 Participants", participants)
+
+st.info(f"Fest Name: {fest_name}")
         st.subheader("🤖 AI Event Suggestions")
 
         for club in clubs:
