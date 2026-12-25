@@ -219,6 +219,7 @@ with st.form("event_form"):
         value=50000,
         step=1000
     )
+    st.session_state["total_budget"] = budget
 
     days = st.number_input(
         "Number of Days",
@@ -427,8 +428,8 @@ if st.session_state.submitted:
 
 st.divider()
 st.header("💰 Custom Budget Planner")
+total_budget = st.session_state.get("total_budget", 0)
 
-total_budget = details["budget"]
 
 st.write(f"Total Available Budget: ₹{total_budget:,.0f}")
 st.write("Allocate your budget for each category.")
