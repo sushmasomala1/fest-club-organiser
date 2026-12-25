@@ -786,11 +786,6 @@ def create_pdf():
     return buffer
 
 
-if st.session_state.get("fest_details"):
-
-    st.divider()
-
-    st.header("📄 Download Professional Fest Report")
 
     pdf_file = create_pdf()
 
