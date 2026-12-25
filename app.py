@@ -420,7 +420,7 @@ if st.session_state.submitted:
         st.warning("You have not selected any club events yet.")
 
 
-    # ---------------- BUDGET PLANNER ----------------
+    
 
     
 # ---------------- BUDGET PLANNER ----------------
