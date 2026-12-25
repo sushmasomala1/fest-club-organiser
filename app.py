@@ -786,14 +786,19 @@ def create_pdf():
     return buffer
 
 
-pdf_file = create_pdf()
+if st.session_state.get("fest_details"):
 
-if pdf_file:
-    st.download_button(
-        label="📥 Download PDF Report",
-        data=pdf_file,
-        file_name="College_Fest_Report.pdf",
-        mime="application/pdf"
-    )
+    st.divider()
 
+    st.header("📄 Download Professional Fest Report")
+
+    pdf_file = create_pdf()
+
+    if pdf_file:
+        st.download_button(
+            label="📥 Download Professional Fest Report",
+            data=pdf_file,
+            file_name="College_Fest_Report.pdf",
+            mime="application/pdf"
+        )
 
