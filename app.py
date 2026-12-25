@@ -180,59 +180,87 @@ if st.session_state.submitted:
 
         st.session_state.show_suggestions = True
 
-    if st.session_state.get("show_suggestions", False):
+    
+if st.session_state.get("show_suggestions", False):
 
-        for club in clubs:
+    for club in clubs:
 
-            st.subheader("🎯 " + club)
+        st.subheader("🎯 " + club)
 
-            suggestions = event_suggestions[club].copy()
+        suggestions = event_suggestions[club].copy()
 
-            if club == "Technical Club":
+        if club == "Technical Club":
 
-                if budget >= 50000:
-                    suggestions.insert(
-                        0, "National Level Hackathon"
-                    )
-                else:
-                    suggestions.insert(
-                        0, "Mini Coding Workshop"
-                    )
+            if budget >= 50000:
+                suggestions.extend([
+                    "National Level Hackathon",
+                    "AI Innovation Challenge",
+                    "Robotics Workshop"
+                ])
 
-            elif club == "Cultural Club":
+            else:
+                suggestions.extend([
+                    "Mini Coding Workshop",
+                    "Tech Quiz"
+                ])
 
-                if participants > 300:
-                    suggestions.insert(
-                        0, "Grand Cultural Fest"
-                    )
+        elif club == "Cultural Club":
 
-            elif club == "Sports Club":
+            suggestions.extend([
+                "Grand Cultural Fest",
+                "Traditional Dress Competition",
+                "Flash Mob"
+            ])
 
-                if participants > 300:
-                    suggestions.insert(
-                        0, "Inter-College Sports Tournament"
-                    )
+        elif club == "Sports Club":
 
-            elif club == "Music Club":
+            suggestions.extend([
+                "Inter-College Sports Tournament",
+                "Tug of War",
+                "Kho-Kho"
+            ])
 
-                if budget >= 50000:
-                    suggestions.insert(
-                        0, "Grand Musical Night"
-                    )
+        elif club == "Music Club":
 
-            elif club == "Photography Club":
+            suggestions.extend([
+                "Grand Musical Night",
+                "Battle of Bands",
+                "Antakshari"
+            ])
 
-                if participants > 300:
-                    suggestions.insert(
-                        0, "College Photography Exhibition"
-                    )
+        elif club == "Arts Club":
 
-            for event in suggestions:
-                st.write("🎉", event)
+            suggestions.extend([
+                "Face Painting",
+                "Craft Competition",
+                "Canvas Art Contest"
+            ])
 
-        st.success(
-            "Smart Event Suggestions Generated Successfully!"
-        )
+        elif club == "Photography Club":
+
+            suggestions.extend([
+                "Nature Photography",
+                "Photo Walk",
+                "Mobile Photography Challenge"
+            ])
+
+        elif club == "Literary Club":
+
+            suggestions.extend([
+                "Poetry Slam",
+                "Storytelling",
+                "Extempore"
+            ])
+
+        # Remove duplicate events
+        suggestions = list(dict.fromkeys(suggestions))
+
+        # Show suggestions
+        for event in suggestions:
+            st.write("🎉", event)
+
+    st.success("Event Suggestions Generated Successfully!")
+
 
     # ---------------- SELECTED CLUB EVENTS ----------------
 
