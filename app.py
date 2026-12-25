@@ -222,16 +222,6 @@ if submit:
 
         st.info(f"🎉 Total Suggested Events: {total_events}")
 
-
-
-
-
-
-    elif not fest_name.strip():
-        st.warning("Please enter Fest Name.")
-
-    else:
-        st.warning("Please select at least one club.")
         from reportlab.lib.pagesizes import A4
         from reportlab.pdfgen import canvas
         from io import BytesIO
@@ -244,6 +234,7 @@ if submit:
         pdf.drawString(150, 800, "AI EVENT PLANNER REPORT")
 
         pdf.setFont("Helvetica", 12)
+
         pdf.drawString(50, 750, f"Fest Name: {fest_name}")
         pdf.drawString(50, 720, f"Budget: Rs. {budget}")
         pdf.drawString(50, 690, f"Duration: {days} Days")
@@ -257,9 +248,10 @@ if submit:
             pdf.drawString(70, y, club)
             y -= 25
 
-        pdf.drawString(50, y - 10, "Budget Breakdown:")
+        y -= 10
+        pdf.drawString(50, y, "Budget Breakdown:")
 
-        y -= 40
+        y -= 30
 
         pdf.drawString(70, y, f"Decoration: Rs. {decoration}")
         y -= 25
@@ -282,3 +274,16 @@ if submit:
             mime="application/pdf"
         )
 
+
+
+
+
+
+
+
+    elif not fest_name.strip():
+        st.warning("Please enter Fest Name.")
+
+    else:
+        st.warning("Please select at least one club.")
+        
