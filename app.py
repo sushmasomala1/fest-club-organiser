@@ -365,42 +365,98 @@ if st.session_state.submitted:
 
     # ---------------- BUDGET PLANNER ----------------
 
-    st.divider()
+    
+# ---------------- BUDGET PLANNER ----------------
 
-    st.header("💰 Budget Planner")
+st.divider()
+st.header("💰 Custom Budget Planner")
 
-    budget_allocation = {
-        "Decoration": 20,
-        "Food": 30,
-        "Prizes": 20,
-        "Marketing": 10,
-        "Management": 20
-    }
+total_budget = details["budget"]
 
-    budget_data = []
+st.write(f"Total Available Budget: ₹{total_budget:,.0f}")
+st.write("Allocate your budget for each category.")
 
-    for category, percentage in budget_allocation.items():
+decoration = st.number_input(
+    "Decoration Budget (₹)",
+    min_value=0,
+    value=int(total_budget * 0.20),
+    step=500
+)
 
-        amount = details["budget"] * percentage / 100
+food = st.number_input(
+    "Food Budget (₹)",
+    min_value=0,
+    value=int(total_budget * 0.30),
+    step=500
+)
 
-        budget_data.append({
-            "Category": category,
-            "Percentage": f"{percentage}%",
-            "Amount (₹)": amount
-        })
+prizes = st.number_input(
+    "Prizes Budget (₹)",
+    min_value=0,
+    value=int(total_budget * 0.20),
+    step=500
+)
 
-    budget_df = pd.DataFrame(budget_data)
+marketing = st.number_input(
+    "Marketing Budget (₹)",
+    min_value=0,
+    value=int(total_budget * 0.10),
+    step=500
+)
+
+management = st.number_input(
+    "Management Budget (₹)",
+    min_value=0,
+    value=int(total_budget * 0.20),
+    step=500
+)
+
+budget_data = []
+
+allocations = {
+    "Decoration": decoration,
+    "Food": food,
+    "Prizes": prizes,
+    "Marketing": marketing,
+    "Management": management
+}
+
+allocated_budget = sum(allocations.values())
+
+for category, amount in allocations.items():
+    percentage = (
+        amount / total_budget * 100
+        if total_budget > 0 else 0
+    )
+
+    budget_data.append({
+        "Category": category,
+        "Percentage": f"{percentage:.1f}%",
+        "Amount (₹)": amount
+    })
+
+if allocated_budget > total_budget:
+
+    st.error("Allocated budget exceeds your total budget!")
+
+else:
+
+    remaining_budget = total_budget - allocated_budget
 
     st.subheader("📊 Budget Distribution")
 
+    chart_df = pd.DataFrame(
+        budget_data
+    )
+
     st.bar_chart(
-        budget_df.set_index("Category")["Amount (₹)"],
+        chart_df.set_index("Category")["Amount (₹)"],
         horizontal=True
     )
 
     st.subheader("Budget Breakdown")
 
-    display_df = budget_df.copy()
+    display_df = chart_df.copy()
 
     display_df["Amount (₹)"] = display_df["Amount (₹)"].apply(
         lambda x: f"₹{x:,.0f}"
@@ -412,17 +468,11 @@ if st.session_state.submitted:
         hide_index=True
     )
 
-    allocated_budget = sum(
-        row["Amount (₹)"] for row in budget_data
-    )
-
-    remaining_budget = details["budget"] - allocated_budget
-
     col1, col2, col3 = st.columns(3)
 
     col1.metric(
         "Total Budget",
-        f"₹{details['budget']:,}"
+        f"₹{total_budget:,.0f}"
     )
 
     col2.metric(
@@ -434,7 +484,6 @@ if st.session_state.submitted:
         "Remaining Budget",
         f"₹{remaining_budget:,.0f}"
     )
-
 
     # ---------------- SMART RECOMMENDATIONS ----------------
 
