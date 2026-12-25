@@ -13,7 +13,6 @@ st.subheader("College Fest Planning System")
 st.write("Enter your event details below.")
 
 with st.form("event_form"):
-
     fest_name = st.text_input("Fest Name")
 
     budget = st.number_input(
@@ -33,7 +32,8 @@ with st.form("event_form"):
         min_value=1,
         value=100
     )
-clubs = st.multiselect(
+
+    clubs = st.multiselect(
         "Choose participating clubs",
         [
             "Technical Club",
@@ -42,10 +42,12 @@ clubs = st.multiselect(
             "Music Club",
             "Photography Club"
         ]
-)
+    )
 
-submit = st.form_submit_button("Submit Event Details")
+    submit = st.form_submit_button("Submit Event Details")
 
+if submit:
+    st.success("Event Details Submitted Successfully!")
 if submit:
 
     st.success("Event Details Submitted Successfully!")
