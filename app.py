@@ -33,6 +33,33 @@ with st.form("event_form"):
         min_value=1,
         value=100
     )
+    submit = st.form_submit_button("Submit Event Details")
+
+if submit:
+
+    st.success("Event Details Submitted Successfully!")
+
+    st.write("Fest Name:", fest_name)
+    st.write("Total Budget: ₹", budget)
+    st.write("Number of Days:", days)
+    st.write("Expected Participants:", participants)
+
+    st.header("💰 Budget Planner")
+
+    decoration = budget * 0.20
+    food = budget * 0.30
+    prizes = budget * 0.20
+    marketing = budget * 0.10
+    management = budget * 0.20
+
+    st.write("Decoration Budget: ₹", decoration)
+    st.write("Food Budget: ₹", food)
+    st.write("Prizes Budget: ₹", prizes)
+    st.write("Marketing Budget: ₹", marketing)
+    st.write("Management Budget: ₹", management)
+
+    st.success("Total Budget Allocated: ₹" + str(budget))
+
 
     
 
