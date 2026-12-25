@@ -115,6 +115,7 @@ if submit:
             "Total Budget Allocated: ₹" + str(budget)
         )
 
+        
         st.subheader("📊 Budget Visualization")
 
         import pandas as pd
@@ -127,7 +128,7 @@ if submit:
                 "Marketing",
                 "Management"
             ],
-            "Amount": [
+            "Allocated Budget (₹)": [
                 decoration,
                 food,
                 prizes,
@@ -139,8 +140,18 @@ if submit:
         st.bar_chart(
             budget_data,
             x="Category",
-            y="Amount"
+            y="Allocated Budget (₹)",
+            color="#4CAF50"
         )
+
+        st.write("### 💰 Budget Breakdown")
+
+        st.write(f"🎨 Decoration: ₹{decoration:,.0f}")
+        st.write(f"🍽️ Food: ₹{food:,.0f}")
+        st.write(f"🏆 Prizes: ₹{prizes:,.0f}")
+        st.write(f"📢 Marketing: ₹{marketing:,.0f}")
+        st.write(f"⚙️ Management: ₹{management:,.0f}")
+
 
 
         st.subheader("🤖 Smart Event Recommendations")
