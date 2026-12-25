@@ -76,7 +76,7 @@ if submit:
         ]
     )
 
-    submit = st.form_submit_button("Submit Event Details")
+    
 
 event_suggestions = {
     "Technical Club": [
@@ -134,9 +134,9 @@ if submit:
 
 
 
-    submitted = st.form_submit_button("Submit Event Details")
+    
 
-if submitted:
+if submit:
     if fest_name.strip():
 
         st.success("Event Details Submitted Successfully!")
