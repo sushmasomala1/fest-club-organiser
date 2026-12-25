@@ -1,5 +1,9 @@
 
 import streamlit as st
+import pandas as pd
+from io import BytesIO
+from reportlab.lib.pagesizes import A4
+from reportlab.pdfgen import canvas
 
 st.set_page_config(
     page_title="AI Event Planner",
@@ -10,35 +14,46 @@ st.set_page_config(
 st.title("🎉 AI Event Planner")
 st.subheader("College Fest Planning System")
 
-st.write("Enter your event details below.")
+st.write("Plan your college fest easily with AI-powered event suggestions!")
 
+# Club event suggestions
 event_suggestions = {
     "Technical Club": [
         "Hackathon",
         "Coding Competition",
-        "AI Project Expo"
+        "Tech Quiz"
     ],
     "Cultural Club": [
         "Dance Competition",
-        "Drama",
-        "Fashion Show"
+        "Singing Competition",
+        "Drama"
     ],
     "Sports Club": [
-        "Cricket",
-        "Volleyball",
-        "Badminton"
+        "Cricket Tournament",
+        "Football Match",
+        "Volleyball"
     ],
-    "Music Club": [
-        "Singing Competition",
-        "Musical Night"
+    "Literary Club": [
+        "Debate Competition",
+        "Essay Writing",
+        "Poetry Competition"
     ],
     "Photography Club": [
         "Photography Contest",
-        "Reel Making"
+        "Reel Making",
+        "Photo Exhibition"
+    ],
+    "Arts Club": [
+        "Painting Competition",
+        "Drawing Competition",
+        "Poster Making"
     ]
 }
 
+# Event Form
 with st.form("event_form"):
+
+    st.subheader("📝 Enter Event Details")
 
     fest_name = st.text_input("Fest Name")
 
@@ -60,220 +75,164 @@ with st.form("event_form"):
         value=100
     )
 
-    st.subheader("🎯 Select Clubs")
-
     clubs = st.multiselect(
-        "Choose participating clubs",
+        "Select Clubs",
         list(event_suggestions.keys())
     )
 
-    submit = st.form_submit_button("Submit Event Details")
+    submit = st.form_submit_button(
+        "Submit Event Details"
+    )
 
-submit = st.form_submit_button("Submit Event Details")
 
-
+# Dashboard
 if submit:
+
     if fest_name.strip() and clubs:
 
         st.success("Event Details Submitted Successfully!")
 
         st.title("🎉 AI Event Planner Dashboard")
+
         st.subheader("📊 Event Overview")
 
         col1, col2, col3 = st.columns(3)
 
         with col1:
-            st.metric("💰 Total Budget", f"₹{budget:,}")
+            st.metric(
+                "💰 Total Budget",
+                f"₹{budget:,}"
+            )
 
         with col2:
-            st.metric("📅 Duration", f"{days} Days")
+            st.metric(
+                "📅 Duration",
+                f"{days} Days"
+            )
 
         with col3:
-            st.metric("👥 Participants", participants)
+            st.metric(
+                "👥 Participants",
+                participants
+            )
 
         st.info(f"Fest Name: {fest_name}")
 
+        # AI Event Suggestions
         st.subheader("🤖 AI Event Suggestions")
 
         for club in clubs:
+
             st.write("###", club)
 
             for event in event_suggestions[club]:
+
                 st.write("🎉", event)
 
+        # Selected Clubs
         st.subheader("🎯 Selected Clubs")
-
-
-
 
         for club in clubs:
             st.write("✅", club)
 
-        st.header("💰 Budget Planner")
+        # Budget Breakdown
+        st.subheader("💰 Budget Breakdown")
 
-        decoration = budget * 0.20
-        food = budget * 0.30
-        prizes = budget * 0.20
-        marketing = budget * 0.10
-        management = budget * 0.20
-
-        st.write("Decoration Budget: ₹", decoration)
-        st.write("Food Budget: ₹", food)
-        st.write("Prizes Budget: ₹", prizes)
-        st.write("Marketing Budget: ₹", marketing)
-        st.write("Management Budget: ₹", management)
-
-        st.success(
-            "Total Budget Allocated: ₹" + str(budget)
-        )
-
-        
-        st.subheader("📊 Budget Visualization")
-
-        import pandas as pd
+        allocations = {
+            "Stage & Decoration": 25,
+            "Food & Refreshments": 30,
+            "Events & Prizes": 20,
+            "Marketing": 10,
+            "Other Expenses": 15
+        }
 
         budget_data = pd.DataFrame({
-            "Category": [
-                "Decoration",
-                "Food",
-                "Prizes",
-                "Marketing",
-                "Management"
-            ],
-            "Allocated Budget (₹)": [
-                decoration,
-                food,
-                prizes,
-                marketing,
-                management
+            "Category": list(allocations.keys()),
+            "Amount": [
+                budget * percentage / 100
+                for percentage in allocations.values()
             ]
         })
 
         st.bar_chart(
+            budget_data.set_index("Category")
+        )
+
+        st.dataframe(
             budget_data,
-            x="Category",
-            y="Allocated Budget (₹)",
-            color="#4CAF50"
+            use_container_width=True
         )
 
-        st.write("### 💰 Budget Breakdown")
-
-        st.write(f"🎨 Decoration: ₹{decoration:,.0f}")
-        st.write(f"🍽️ Food: ₹{food:,.0f}")
-        st.write(f"🏆 Prizes: ₹{prizes:,.0f}")
-        st.write(f"📢 Marketing: ₹{marketing:,.0f}")
-        st.write(f"⚙️ Management: ₹{management:,.0f}")
-
-
-
-        st.subheader("🤖 Smart Event Recommendations")
-
-        st.write("Based on your budget and participants:")
-
-        if budget <= 20000:
-            st.info("Recommended: Small-scale competitions and workshops")
-
-        elif budget <= 50000:
-            st.info("Recommended: Hackathons, cultural events and sports competitions")
-
-        else:
-            st.info("Recommended: Grand events, project expos and musical nights")
-
-        if participants <= 100:
-            st.write("👥 Small group events are suitable.")
-
-        elif participants <= 500:
-            st.write("👥 Medium-scale events are suitable.")
-
-        else:
-            st.write("👥 Large-scale events are suitable.")
-
-        st.subheader("📅 Event Schedule Generator")
-
-        st.write("Day-wise College Fest Schedule")
-
-        for day in range(1, int(days) + 1):
-
-            st.write(f"### 📌 Day {day}")
-
-            if day == 1:
-                st.write("09:00 AM - Inauguration")
-                st.write("10:00 AM - Coding Competition")
-                st.write("12:00 PM - Lunch")
-                st.write("02:00 PM - Project Expo")
-                st.write("04:00 PM - Cultural Events")
-
-            elif day == 2:
-                st.write("09:00 AM - Sports Events")
-                st.write("11:00 AM - Photography Contest")
-                st.write("01:00 PM - Lunch")
-                st.write("02:00 PM - Dance Competition")
-                st.write("04:00 PM - Prize Distribution")
-
-            else:
-                st.write("09:00 AM - Club Activities")
-                st.write("11:00 AM - Special Events")
-                st.write("01:00 PM - Lunch")
-                st.write("02:00 PM - Fun Activities")
-                st.write("04:00 PM - Closing Ceremony")
-
-        st.subheader("📊 Event Summary Dashboard")
-
-        total_events = sum(
-            len(event_suggestions[club])
-            for club in clubs
-        )
-
-        col1, col2 = st.columns(2)
-        col3, col4 = st.columns(2)
-
-        col1.metric("Selected Clubs", len(clubs))
-        col2.metric("Total Budget", f"₹{budget:,.0f}")
-        col3.metric("Fest Duration", f"{days} Days")
-        col4.metric("Participants", participants)
-
-        st.info(f"🎉 Total Suggested Events: {total_events}")
-
-        from reportlab.lib.pagesizes import A4
-        from reportlab.pdfgen import canvas
-        from io import BytesIO
+        # PDF Report
+        st.subheader("📄 Download Event Report")
 
         pdf_buffer = BytesIO()
 
-        pdf = canvas.Canvas(pdf_buffer, pagesize=A4)
+        pdf = canvas.Canvas(
+            pdf_buffer,
+            pagesize=A4
+        )
 
         pdf.setFont("Helvetica-Bold", 18)
-        pdf.drawString(150, 800, "AI EVENT PLANNER REPORT")
+
+        pdf.drawString(
+            50, 800,
+            "AI EVENT PLANNER REPORT"
+        )
 
         pdf.setFont("Helvetica", 12)
 
-        pdf.drawString(50, 750, f"Fest Name: {fest_name}")
-        pdf.drawString(50, 720, f"Budget: Rs. {budget}")
-        pdf.drawString(50, 690, f"Duration: {days} Days")
-        pdf.drawString(50, 660, f"Participants: {participants}")
+        y = 750
 
-        pdf.drawString(50, 620, "Selected Clubs:")
+        details = [
+            f"Fest Name: {fest_name}",
+            f"Total Budget: Rs. {budget}",
+            f"Duration: {days} Days",
+            f"Participants: {participants}",
+            "",
+            "Selected Clubs:"
+        ]
 
-        y = 590
+        for item in details:
 
-        for club in clubs:
-            pdf.drawString(70, y, club)
+            pdf.drawString(50, y, item)
             y -= 25
 
+        for club in clubs:
+
+            pdf.drawString(
+                70, y,
+                club
+            )
+
+            y -= 25
+
+            for event in event_suggestions[club]:
+
+                pdf.drawString(
+                    90, y,
+                    "- " + event
+                )
+
+                y -= 20
+
         y -= 10
-        pdf.drawString(50, y, "Budget Breakdown:")
 
-        y -= 30
+        pdf.drawString(
+            50, y,
+            "Budget Breakdown:"
+        )
 
-        pdf.drawString(70, y, f"Decoration: Rs. {decoration}")
         y -= 25
-        pdf.drawString(70, y, f"Food: Rs. {food}")
-        y -= 25
-        pdf.drawString(70, y, f"Prizes: Rs. {prizes}")
-        y -= 25
-        pdf.drawString(70, y, f"Marketing: Rs. {marketing}")
-        y -= 25
-        pdf.drawString(70, y, f"Management: Rs. {management}")
+
+        for index, row in budget_data.iterrows():
+
+            pdf.drawString(
+                70, y,
+                f"{row['Category']}: Rs. {row['Amount']:,.2f}"
+            )
+
+            y -= 20
 
         pdf.save()
 
@@ -286,16 +245,8 @@ if submit:
             mime="application/pdf"
         )
 
-
-
-
-
-
-
-
-    elif not fest_name.strip():
-        st.warning("Please enter Fest Name.")
-
     else:
-        st.warning("Please select at least one club.")
-        
+
+        st.warning(
+            "Please enter Fest Name and select at least one Club."
+        )
