@@ -23,63 +23,6 @@ st.set_page_config(
     layout="wide"
 )
 
-# ---------------- DARK THEME ----------------
-
-st.markdown("""
-<style>
-
-.stApp {
-    background: linear-gradient(135deg, #0b1020, #15132b);
-    color: #f1f5f9;
-}
-
-[data-testid="stHeader"] {
-    background: transparent;
-}
-
-[data-testid="stSidebar"] {
-    background-color: #111827;
-}
-
-h1, h2, h3 {
-    color: #c4b5fd !important;
-}
-
-p, label, span {
-    color: #e2e8f0;
-}
-
-.stButton > button {
-    background: linear-gradient(90deg, #7c3aed, #4f46e5);
-    color: white;
-    border: none;
-    border-radius: 10px;
-    padding: 10px 20px;
-    font-weight: bold;
-}
-
-.stButton > button:hover {
-    background: #6d28d9;
-    color: white;
-    border: 1px solid #a78bfa;
-}
-
-[data-testid="stMetric"] {
-    background-color: #1e293b;
-    padding: 18px;
-    border-radius: 12px;
-    border: 1px solid #475569;
-}
-
-[data-testid="stExpander"] {
-    background-color: #1e293b;
-    border-radius: 10px;
-}
-
-</style>
-""", unsafe_allow_html=True)
-
-
 st.title("🎉 AI Event Planner")
 st.subheader("College Fest Planning System")
 
@@ -219,7 +162,6 @@ with st.form("event_form"):
         value=50000,
         step=1000
     )
-    st.session_state["total_budget"] = budget
 
     days = st.number_input(
         "Number of Days",
@@ -421,100 +363,44 @@ if st.session_state.submitted:
         st.warning("You have not selected any club events yet.")
 
 
-    
+    # ---------------- BUDGET PLANNER ----------------
 
-    
-# ---------------- BUDGET PLANNER ----------------
+    st.divider()
 
-st.divider()
-st.header("💰 Custom Budget Planner")
-total_budget = st.session_state.get("total_budget", 0)
+    st.header("💰 Budget Planner")
 
+    budget_allocation = {
+        "Decoration": 20,
+        "Food": 30,
+        "Prizes": 20,
+        "Marketing": 10,
+        "Management": 20
+    }
 
-st.write(f"Total Available Budget: ₹{total_budget:,.0f}")
-st.write("Allocate your budget for each category.")
+    budget_data = []
 
-decoration = st.number_input(
-    "Decoration Budget (₹)",
-    min_value=0,
-    value=int(total_budget * 0.20),
-    step=500
-)
+    for category, percentage in budget_allocation.items():
 
-food = st.number_input(
-    "Food Budget (₹)",
-    min_value=0,
-    value=int(total_budget * 0.30),
-    step=500
-)
+        amount = details["budget"] * percentage / 100
 
-prizes = st.number_input(
-    "Prizes Budget (₹)",
-    min_value=0,
-    value=int(total_budget * 0.20),
-    step=500
-)
+        budget_data.append({
+            "Category": category,
+            "Percentage": f"{percentage}%",
+            "Amount (₹)": amount
+        })
 
-marketing = st.number_input(
-    "Marketing Budget (₹)",
-    min_value=0,
-    value=int(total_budget * 0.10),
-    step=500
-)
-
-management = st.number_input(
-    "Management Budget (₹)",
-    min_value=0,
-    value=int(total_budget * 0.20),
-    step=500
-)
-
-budget_data = []
-
-allocations = {
-    "Decoration": decoration,
-    "Food": food,
-    "Prizes": prizes,
-    "Marketing": marketing,
-    "Management": management
-}
-
-allocated_budget = sum(allocations.values())
-
-for category, amount in allocations.items():
-    percentage = (
-        amount / total_budget * 100
-        if total_budget > 0 else 0
-    )
-
-    budget_data.append({
-        "Category": category,
-        "Percentage": f"{percentage:.1f}%",
-        "Amount (₹)": amount
-    })
-
-if allocated_budget > total_budget:
-
-    st.error("Allocated budget exceeds your total budget!")
-
-else:
-
-    remaining_budget = total_budget - allocated_budget
+    budget_df = pd.DataFrame(budget_data)
 
     st.subheader("📊 Budget Distribution")
 
-    chart_df = pd.DataFrame(
-        budget_data
-    )
-
     st.bar_chart(
-        chart_df.set_index("Category")["Amount (₹)"],
+        budget_df.set_index("Category")["Amount (₹)"],
         horizontal=True
     )
 
     st.subheader("Budget Breakdown")
 
-    display_df = chart_df.copy()
+    display_df = budget_df.copy()
 
     display_df["Amount (₹)"] = display_df["Amount (₹)"].apply(
         lambda x: f"₹{x:,.0f}"
@@ -526,11 +412,17 @@ else:
         hide_index=True
     )
 
+    allocated_budget = sum(
+        row["Amount (₹)"] for row in budget_data
+    )
+
+    remaining_budget = details["budget"] - allocated_budget
+
     col1, col2, col3 = st.columns(3)
 
     col1.metric(
         "Total Budget",
-        f"₹{total_budget:,.0f}"
+        f"₹{details['budget']:,}"
     )
 
     col2.metric(
@@ -542,6 +434,7 @@ else:
         "Remaining Budget",
         f"₹{remaining_budget:,.0f}"
     )
+
 
     # ---------------- SMART RECOMMENDATIONS ----------------
 
