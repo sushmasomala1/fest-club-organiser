@@ -232,3 +232,53 @@ if submit:
 
     else:
         st.warning("Please select at least one club.")
+        from reportlab.lib.pagesizes import A4
+        from reportlab.pdfgen import canvas
+        from io import BytesIO
+
+        pdf_buffer = BytesIO()
+
+        pdf = canvas.Canvas(pdf_buffer, pagesize=A4)
+
+        pdf.setFont("Helvetica-Bold", 18)
+        pdf.drawString(150, 800, "AI EVENT PLANNER REPORT")
+
+        pdf.setFont("Helvetica", 12)
+        pdf.drawString(50, 750, f"Fest Name: {fest_name}")
+        pdf.drawString(50, 720, f"Budget: Rs. {budget}")
+        pdf.drawString(50, 690, f"Duration: {days} Days")
+        pdf.drawString(50, 660, f"Participants: {participants}")
+
+        pdf.drawString(50, 620, "Selected Clubs:")
+
+        y = 590
+
+        for club in clubs:
+            pdf.drawString(70, y, club)
+            y -= 25
+
+        pdf.drawString(50, y - 10, "Budget Breakdown:")
+
+        y -= 40
+
+        pdf.drawString(70, y, f"Decoration: Rs. {decoration}")
+        y -= 25
+        pdf.drawString(70, y, f"Food: Rs. {food}")
+        y -= 25
+        pdf.drawString(70, y, f"Prizes: Rs. {prizes}")
+        y -= 25
+        pdf.drawString(70, y, f"Marketing: Rs. {marketing}")
+        y -= 25
+        pdf.drawString(70, y, f"Management: Rs. {management}")
+
+        pdf.save()
+
+        pdf_buffer.seek(0)
+
+        st.download_button(
+            label="📄 Download Event Report PDF",
+            data=pdf_buffer,
+            file_name="Event_Report.pdf",
+            mime="application/pdf"
+        )
+
