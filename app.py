@@ -12,7 +12,7 @@ from reportlab.platypus import (
     Table,
     TableStyle
 )
-from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 
 
 # ---------------- PAGE CONFIG ----------------
