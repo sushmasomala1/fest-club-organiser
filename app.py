@@ -176,6 +176,37 @@ if submit:
         else:
             st.write("👥 Large-scale events are suitable.")
 
+        st.subheader("📅 Event Schedule Generator")
+
+        st.write("Day-wise College Fest Schedule")
+
+        for day in range(1, int(days) + 1):
+
+            st.write(f"### 📌 Day {day}")
+
+            if day == 1:
+                st.write("09:00 AM - Inauguration")
+                st.write("10:00 AM - Coding Competition")
+                st.write("12:00 PM - Lunch")
+                st.write("02:00 PM - Project Expo")
+                st.write("04:00 PM - Cultural Events")
+
+            elif day == 2:
+                st.write("09:00 AM - Sports Events")
+                st.write("11:00 AM - Photography Contest")
+                st.write("01:00 PM - Lunch")
+                st.write("02:00 PM - Dance Competition")
+                st.write("04:00 PM - Prize Distribution")
+
+            else:
+                st.write("09:00 AM - Club Activities")
+                st.write("11:00 AM - Special Events")
+                st.write("01:00 PM - Lunch")
+                st.write("02:00 PM - Fun Activities")
+                st.write("04:00 PM - Closing Ceremony")
+
+
+
 
     elif not fest_name.strip():
         st.warning("Please enter Fest Name.")
