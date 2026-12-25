@@ -69,41 +69,42 @@ with st.form("event_form"):
 
     submit = st.form_submit_button("Submit Event Details")
 
+submit = st.form_submit_button("Submit Event Details")
+
 
 if submit:
-
     if fest_name.strip() and clubs:
 
         st.success("Event Details Submitted Successfully!")
 
-        st.subheader("📋 Fest Details")
-
         st.title("🎉 AI Event Planner Dashboard")
+        st.subheader("📊 Event Overview")
 
-st.subheader("📊 Event Overview")
+        col1, col2, col3 = st.columns(3)
 
-col1, col2, col3 = st.columns(3)
+        with col1:
+            st.metric("💰 Total Budget", f"₹{budget:,}")
 
-with col1:
-    st.metric("💰 Total Budget", f"₹{budget:,}")
+        with col2:
+            st.metric("📅 Duration", f"{days} Days")
 
-with col2:
-    st.metric("📅 Duration", f"{days} Days")
+        with col3:
+            st.metric("👥 Participants", participants)
 
-with col3:
-    st.metric("👥 Participants", participants)
+        st.info(f"Fest Name: {fest_name}")
 
-st.info(f"Fest Name: {fest_name}")
         st.subheader("🤖 AI Event Suggestions")
 
         for club in clubs:
-
             st.write("###", club)
 
             for event in event_suggestions[club]:
                 st.write("🎉", event)
 
         st.subheader("🎯 Selected Clubs")
+
+
+
 
         for club in clubs:
             st.write("✅", club)
