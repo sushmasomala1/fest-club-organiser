@@ -115,6 +115,35 @@ if submit:
             "Total Budget Allocated: ₹" + str(budget)
         )
 
+        st.subheader("📊 Budget Visualization")
+
+        import pandas as pd
+
+        budget_data = pd.DataFrame({
+            "Category": [
+                "Decoration",
+                "Food",
+                "Prizes",
+                "Marketing",
+                "Management"
+            ],
+            "Amount": [
+                decoration,
+                food,
+                prizes,
+                marketing,
+                management
+            ]
+        })
+
+        st.bar_chart(
+            budget_data,
+            x="Category",
+            y="Amount"
+        )
+
+
+
     elif not fest_name.strip():
         st.warning("Please enter Fest Name.")
 
