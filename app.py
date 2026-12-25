@@ -12,67 +12,6 @@ st.subheader("College Fest Planning System")
 
 st.write("Enter your event details below.")
 
-with st.form("event_form"):
-    fest_name = st.text_input("Fest Name")
-
-    budget = st.number_input(
-        "Budget (₹)",
-        min_value=1000,
-        value=50000
-    )
-
-    days = st.number_input(
-        "Number of Days",
-        min_value=1,
-        value=2
-    )
-
-    participants = st.number_input(
-        "Expected Participants",
-        min_value=1,
-        value=100
-    )
-
-    clubs = st.multiselect(
-        "Choose participating clubs",
-        [
-            "Technical Club",
-            "Cultural Club",
-            "Sports Club",
-            "Music Club",
-            "Photography Club"
-        ]
-    )
-
-    submit = st.form_submit_button("Submit Event Details")
-
-if submit:
-    st.success("Event Details Submitted Successfully!")
-
-
-    st.write("Fest Name:", fest_name)
-    st.write("Total Budget: ₹", budget)
-    st.write("Number of Days:", days)
-    st.write("Expected Participants:", participants)
-
-    st.header("💰 Budget Planner")
-
-    decoration = budget * 0.20
-    food = budget * 0.30
-    prizes = budget * 0.20
-    marketing = budget * 0.10
-    management = budget * 0.20
-
-    st.write("Decoration Budget: ₹", decoration)
-    st.write("Food Budget: ₹", food)
-    st.write("Prizes Budget: ₹", prizes)
-    st.write("Marketing Budget: ₹", marketing)
-    st.write("Management Budget: ₹", management)
-
-    st.success("Total Budget Allocated: ₹" + str(budget))
-    
-st.subheader("🎯 Select Clubs")
-
 event_suggestions = {
     "Technical Club": [
         "Hackathon",
@@ -99,15 +38,45 @@ event_suggestions = {
     ]
 }
 
-clubs = st.multiselect(
-    "Choose participating clubs",
-    list(event_suggestions.keys())
-)
+with st.form("event_form"):
+
+    fest_name = st.text_input("Fest Name")
+
+    budget = st.number_input(
+        "Budget (₹)",
+        min_value=1000,
+        value=50000
+    )
+
+    days = st.number_input(
+        "Number of Days",
+        min_value=1,
+        value=2
+    )
+
+    participants = st.number_input(
+        "Expected Participants",
+        min_value=1,
+        value=100
+    )
+
+    st.subheader("🎯 Select Clubs")
+
+    clubs = st.multiselect(
+        "Choose participating clubs",
+        list(event_suggestions.keys())
+    )
+
+    submit = st.form_submit_button("Submit Event Details")
+
 
 if submit:
-    if fest_name.strip():
+
+    if fest_name.strip() and clubs:
 
         st.success("Event Details Submitted Successfully!")
+
+        st.subheader("📋 Fest Details")
 
         st.write("Fest Name:", fest_name)
         st.write("Budget: ₹", budget)
@@ -117,6 +86,7 @@ if submit:
         st.subheader("🤖 AI Event Suggestions")
 
         for club in clubs:
+
             st.write("###", club)
 
             for event in event_suggestions[club]:
@@ -124,11 +94,8 @@ if submit:
 
         st.subheader("🎯 Selected Clubs")
 
-        if clubs:
-            for club in clubs:
-                st.write("✅", club)
-        else:
-            st.warning("Please select at least one club.")
+        for club in clubs:
+            st.write("✅", club)
 
         st.header("💰 Budget Planner")
 
@@ -144,13 +111,12 @@ if submit:
         st.write("Marketing Budget: ₹", marketing)
         st.write("Management Budget: ₹", management)
 
-        st.success("Total Budget Allocated: ₹" + str(budget))
+        st.success(
+            "Total Budget Allocated: ₹" + str(budget)
+        )
 
-    else:
+    elif not fest_name.strip():
         st.warning("Please enter Fest Name.")
 
-
-
-    
-
-    
+    else:
+        st.warning("Please select at least one club.")
