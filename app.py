@@ -44,7 +44,7 @@ clubs = st.multiselect(
         ]
 )
 
-    submit = st.form_submit_button("Submit Event Details")
+submit = st.form_submit_button("Submit Event Details")
 
 if submit:
 
