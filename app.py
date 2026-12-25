@@ -120,16 +120,38 @@ if submit:
 
         st.info(f"Fest Name: {fest_name}")
 
-        # AI Event Suggestions
-        st.subheader("🤖 AI Event Suggestions")
+       # Gemini AI Event Suggestions
 
-        for club in clubs:
+st.subheader("🤖 Gemini AI Event Suggestions")
 
-            st.write("###", club)
+try:
+    client = genai.Client(
+        api_key=st.secrets["GEMINI_API_KEY"]
+    )
 
-            for event in event_suggestions[club]:
+    prompt = f"""
+    You are a college fest event planner.
 
-                st.write("🎉", event)
+    Fest Name: {fest_name}
+    Budget: Rs. {budget}
+    Duration: {days} days
+    Participants: {participants}
+    Selected Clubs: {clubs}
+
+    Suggest 3 creative events for each club.
+    Include a short description and estimated cost.
+    Keep suggestions within the available budget.
+    """
+
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=prompt
+    )
+
+    st.write(response.text)
+
+except Exception as e:
+    st.error("Gemini AI Error. Please check API settings.")
 
         # Selected Clubs
         st.subheader("🎯 Selected Clubs")
