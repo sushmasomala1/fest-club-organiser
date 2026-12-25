@@ -1,14 +1,13 @@
-
 import streamlit as st
 import pandas as pd
+
 from reportlab.lib.pagesizes import letter
 from reportlab.lib import colors
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
 from reportlab.lib.units import inch
+
 from io import BytesIO
-)
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 
 
 # ---------------- PAGE CONFIG ----------------
