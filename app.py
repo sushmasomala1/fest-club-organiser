@@ -205,6 +205,25 @@ if submit:
                 st.write("02:00 PM - Fun Activities")
                 st.write("04:00 PM - Closing Ceremony")
 
+        st.subheader("📊 Event Summary Dashboard")
+
+        total_events = sum(
+            len(event_suggestions[club])
+            for club in clubs
+        )
+
+        col1, col2 = st.columns(2)
+        col3, col4 = st.columns(2)
+
+        col1.metric("Selected Clubs", len(clubs))
+        col2.metric("Total Budget", f"₹{budget:,.0f}")
+        col3.metric("Fest Duration", f"{days} Days")
+        col4.metric("Participants", participants)
+
+        st.info(f"🎉 Total Suggested Events: {total_events}")
+
+
+
 
 
 
