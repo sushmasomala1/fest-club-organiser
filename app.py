@@ -536,8 +536,13 @@ st.header("📄 Download Professional Fest Report")
 
 def create_pdf():
 
-    buffer = BytesIO()
+    details = st.session_state.get("fest_details")
 
+    if not details:
+        st.error("Please submit Fest Details first.")
+        return None
+
+    buffer = BytesIO()
     pdf = SimpleDocTemplate(
         buffer,
         pagesize=letter,
