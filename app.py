@@ -143,6 +143,28 @@ if submit:
         )
 
 
+        st.subheader("🤖 Smart Event Recommendations")
+
+        st.write("Based on your budget and participants:")
+
+        if budget <= 20000:
+            st.info("Recommended: Small-scale competitions and workshops")
+
+        elif budget <= 50000:
+            st.info("Recommended: Hackathons, cultural events and sports competitions")
+
+        else:
+            st.info("Recommended: Grand events, project expos and musical nights")
+
+        if participants <= 100:
+            st.write("👥 Small group events are suitable.")
+
+        elif participants <= 500:
+            st.write("👥 Medium-scale events are suitable.")
+
+        else:
+            st.write("👥 Large-scale events are suitable.")
+
 
     elif not fest_name.strip():
         st.warning("Please enter Fest Name.")
