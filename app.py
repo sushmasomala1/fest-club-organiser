@@ -34,6 +34,41 @@ with st.form("event_form"):
         value=100
     )
 
+    st.subheader("🎯 Select Clubs")
+
+    clubs = st.multiselect(
+        "Choose participating clubs",
+        [
+            "Technical Club",
+            "Cultural Club",
+            "Sports Club",
+            "Music Club",
+            "Photography Club"
+        ]
+    )
+
+    submit = st.form_submit_button("Submit Event Details")
+
+
+if submit:
+
+    st.success("Event Details Submitted Successfully!")
+
+    st.write("Fest Name:", fest_name)
+    st.write("Budget: ₹", budget)
+    st.write("Number of Days:", days)
+    st.write("Participants:", participants)
+
+    st.subheader("🎯 Selected Clubs")
+
+    if clubs:
+        for club in clubs:
+            st.write("✅", club)
+    else:
+        st.warning("Please select at least one club.")
+
+
+
     submitted = st.form_submit_button("Submit Event Details")
 
 if submitted:
