@@ -1,0 +1,49 @@
+import streamlit as st
+
+st.set_page_config(
+    page_title="AI Event Planner",
+    page_icon="🎉",
+    layout="wide"
+)
+
+st.title("🎉 AI Event Planner")
+st.subheader("College Fest Planning System")
+
+st.write("Enter your event details below.")
+
+with st.form("event_form"):
+
+    fest_name = st.text_input("Fest Name")
+
+    budget = st.number_input(
+        "Budget (₹)",
+         min_value=1000,
+         value=50000
+   )
+
+   days = st.number_input(
+       "Number of Days",
+       min_value=1,
+       value=2
+   )
+
+   participants = st.number_input(
+       "Expected Participants",
+       min_value=1,
+       value=100
+   )
+
+   submitted = st.form_submit_button("Submit Event Details")
+
+   if submitted:
+       if fest_name.strip():
+
+           st.success("Event Details Submitted Successfully!")
+
+           st.write("Fest Name:", fest_name)
+           st.write("Budget: ₹", budget)
+           st.write("Duration:", days, "Days")
+           st.write("Participants:", participants)
+
+       else:
+           st.warning("Please enter Fest Name.")
