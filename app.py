@@ -1,14 +1,9 @@
 import streamlit as st
 import pandas as pd
-
-from reportlab.lib.pagesizes import letter
-from reportlab.lib import colors
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
-from reportlab.lib.units import inch
-
+from google import genai
+from reportlab.lib.pagesizes import A4
+from reportlab.pdfgen import canvas
 from io import BytesIO
-
 
 # ---------------- PAGE CONFIG ----------------
 
@@ -18,78 +13,23 @@ st.set_page_config(
     layout="wide"
 )
 
-# ---------------- DARK THEME ----------------
-
-st.markdown("""
-<style>
-
-.stApp {
-    background: linear-gradient(135deg, #0b1020, #15132b);
-    color: #f1f5f9;
-}
-
-[data-testid="stHeader"] {
-    background: transparent;
-}
-
-[data-testid="stSidebar"] {
-    background-color: #111827;
-}
-
-h1, h2, h3 {
-    color: #c4b5fd !important;
-}
-
-p, label, span {
-    color: #e2e8f0;
-}
-
-.stButton > button {
-    background: linear-gradient(90deg, #7c3aed, #4f46e5);
-    color: white;
-    border: none;
-    border-radius: 10px;
-    padding: 10px 20px;
-    font-weight: bold;
-}
-
-.stButton > button:hover {
-    background: #6d28d9;
-    color: white;
-    border: 1px solid #a78bfa;
-}
-
-[data-testid="stMetric"] {
-    background-color: #1e293b;
-    padding: 18px;
-    border-radius: 12px;
-    border: 1px solid #475569;
-}
-
-[data-testid="stExpander"] {
-    background-color: #1e293b;
-    border-radius: 10px;
-}
-
-</style>
-""", unsafe_allow_html=True)
-
-
 st.title("🎉 AI Event Planner")
 st.subheader("College Fest Planning System")
 
-st.write("Plan your college fest, select clubs, manage events and track your budget.")
+st.write(
+    "Plan your college fest, select clubs, "
+    "generate AI event suggestions and manage budget."
+)
 
-
-# ---------------- EVENT DATABASE ----------------
+# ---------------- CLUB EVENTS ----------------
 
 event_suggestions = {
     "Technical Club": [
         "Hackathon",
         "Coding Competition",
-        "AI Project Expo",
         "Tech Quiz",
-        "Paper Presentation"
+        "Paper Presentation",
+        "Project Expo"
     ],
 
     "Cultural Club": [
@@ -101,8 +41,8 @@ event_suggestions = {
     ],
 
     "Sports Club": [
-        "Cricket",
         "Volleyball",
+        "Cricket",
         "Badminton",
         "Basketball",
         "Chess"
@@ -115,91 +55,31 @@ event_suggestions = {
         "Mehendi Competition"
     ],
 
-    "Music Club": [
-        "Solo Singing",
-        "Group Singing",
-        "Musical Night",
-        "Instrumental Performance"
+    "Literary Club": [
+        "Debate",
+        "Essay Writing",
+        "Elocution",
+        "Creative Writing"
     ],
 
     "Photography Club": [
         "Photography Contest",
-        "Reel Making",
         "Photo Exhibition",
+        "Reel Making",
         "Short Film Contest"
     ],
 
-    "Literary Club": [
-        "Debate Competition",
-        "Essay Writing",
-        "Creative Writing",
-        "Quiz Competition"
-    ]
-}
-
-
-# Extra smart suggestions for each club
-
-extra_suggestions = {
-    "Technical Club": [
-        "Web Development Challenge",
-        "Robotics Workshop",
-        "Debugging Contest"
-    ],
-
-    "Cultural Club": [
-        "Traditional Day",
-        "Mime Competition",
-        "Group Performance"
-    ],
-
-    "Sports Club": [
-        "Throwball",
-        "Tug of War",
-        "Athletics"
-    ],
-
-    "Arts Club": [
-        "Craft Competition",
-        "Face Painting",
-        "Best Out of Waste"
-    ],
-
     "Music Club": [
-        "Duet Singing",
-        "Battle of Bands",
-        "Music Quiz"
-    ],
-
-    "Photography Club": [
-        "Mobile Photography",
-        "Nature Photography",
-        "Photography Workshop"
-    ],
-
-    "Literary Club": [
-        "Story Writing",
-        "Poetry Competition",
-        "Extempore"
+        "Solo Singing",
+        "Group Singing",
+        "Instrumental Performance",
+        "Music Competition"
     ]
 }
 
+# ---------------- EVENT FORM ----------------
 
-# ---------------- SESSION STATE ----------------
-
-if "submitted" not in st.session_state:
-    st.session_state.submitted = False
-
-if "suggestions_generated" not in st.session_state:
-    st.session_state.suggestions_generated = False
-
-if "fest_details" not in st.session_state:
-    st.session_state.fest_details = {}
-
-
-# ---------------- EVENT DETAILS FORM ----------------
-
-st.header("📝 Enter Fest Details")
+st.header("1. Fest Details")
 
 with st.form("event_form"):
 
@@ -209,7 +89,7 @@ with st.form("event_form"):
     )
 
     budget = st.number_input(
-        "Budget (₹)",
+        "Total Budget (₹)",
         min_value=1000,
         value=50000,
         step=1000
@@ -227,8 +107,10 @@ with st.form("event_form"):
         value=300
     )
 
+    st.subheader("2. Select Clubs")
+
     clubs = st.multiselect(
-        "Select Clubs",
+        "Choose participating clubs",
         list(event_suggestions.keys())
     )
 
@@ -239,561 +121,318 @@ with st.form("event_form"):
     if submit:
 
         if not fest_name.strip():
-            st.error("Please enter the Fest Name.")
+            st.error("Please enter Fest Name.")
 
         elif not clubs:
             st.error("Please select at least one club.")
 
         else:
-            st.session_state.fest_details = {
-                "fest_name": fest_name,
-                "budget": budget,
-                "days": days,
-                "participants": participants,
-                "clubs": clubs
-            }
+            st.session_state["submitted"] = True
 
-            st.session_state.submitted = True
-            st.session_state.suggestions_generated = False
-
-            st.success("Event Details Submitted Successfully!")
+            st.session_state["fest_name"] = fest_name
+            st.session_state["budget"] = budget
+            st.session_state["days"] = days
+            st.session_state["participants"] = participants
+            st.session_state["clubs"] = clubs
 
 
 # ---------------- DISPLAY EVENT DETAILS ----------------
 
-if st.session_state.submitted:
+if st.session_state.get("submitted", False):
 
-    details = st.session_state.fest_details
+    fest_name = st.session_state["fest_name"]
+    budget = st.session_state["budget"]
+    days = st.session_state["days"]
+    participants = st.session_state["participants"]
+    clubs = st.session_state["clubs"]
 
-    st.divider()
+    st.success("Event Details Submitted Successfully!")
 
-    st.header("📋 Fest Details")
+    st.header("3. Event Dashboard")
 
-    col1, col2 = st.columns(2)
+    col1, col2, col3 = st.columns(3)
 
-    with col1:
-        st.write("**Fest Name:**", details["fest_name"])
-        st.write("**Budget:** ₹", f"{details['budget']:,}")
+    col1.metric("Total Budget", f"₹{budget:,}")
+    col2.metric("Fest Duration", f"{days} Days")
+    col3.metric("Participants", participants)
 
-    with col2:
-        st.write("**Duration:**", details["days"], "Days")
-        st.write("**Participants:**", details["participants"])
+    st.write("**Fest Name:**", fest_name)
 
-    st.write("**Selected Clubs:**", ", ".join(details["clubs"]))
+    st.write("**Selected Clubs:**")
 
+    for club in clubs:
+        st.write("✅", club)
 
-    # ---------------- SELECT EVENTS ----------------
+    # ---------------- AI EVENT SUGGESTIONS ----------------
 
-    st.divider()
+    st.header("4. AI Event Suggestions")
 
-    st.header("🎯 Select Your Club Events")
+    if st.button("Generate AI Event Suggestions"):
 
-    st.write(
-        "Choose the events you want to conduct. "
-        "These events will appear only once in Selected Club Events."
-    )
+        api_key = st.secrets.get("GEMINI_API_KEY", "")
 
-    selected_events = {}
+        if api_key:
 
-    for club in details["clubs"]:
+            try:
 
-        selected_events[club] = st.multiselect(
-            f"Select events for {club}",
-            options=event_suggestions[club],
-            key=f"selected_{club}"
-        )
+                client = genai.Client(
+                    api_key=api_key
+                )
 
+                prompt = f"""
+                Create a detailed college fest event plan.
 
-    # ---------------- SMART EVENT SUGGESTIONS ----------------
+                Fest Name: {fest_name}
+                Total Budget: Rs.{budget}
+                Number of Days: {days}
+                Participants: {participants}
 
-    st.divider()
+                Selected Clubs: {clubs}
 
-    st.header("🤖 Smart Event Suggestions")
+                Suggest suitable events for each club.
 
-    if st.button("Generate Event Suggestions"):
+                Include:
+                1. Event names
+                2. Short event descriptions
+                3. Estimated event costs
+                4. Required volunteers
+                5. Event organization tips
 
-        st.session_state.suggestions_generated = True
+                Keep the suggestions realistic and
+                within the given total budget.
+                """
 
-    if st.session_state.suggestions_generated:
+                response = client.models.generate_content(
+                    model="gemini-2.5-flash",
+                    contents=prompt
+                )
 
-        st.success("Smart Event Suggestions Generated Successfully!")
+                st.success("AI Suggestions Generated Successfully!")
 
-        budget_value = details["budget"]
-        participant_count = details["participants"]
+                st.markdown(response.text)
 
-        # Collect all events selected by the user
-        all_selected_events = set()
+            except Exception as e:
 
-        for club in details["clubs"]:
-            for event in selected_events[club]:
-                all_selected_events.add(event.strip().lower())
+                st.error("AI Service Error")
 
-        # Prevent duplicate suggestions across clubs
-        globally_suggested = set()
+                st.write("Error Details:", str(e))
 
-        for club in details["clubs"]:
+                st.info(
+                    "Showing default event suggestions instead."
+                )
 
-            st.subheader(f"🎪 {club}")
+                for club in clubs:
+                    st.subheader(club)
 
-            suggestions = []
+                    for event in event_suggestions[club]:
+                        st.write("•", event)
 
-            # Add normal suggestions
-            suggestions.extend(event_suggestions[club])
+        else:
 
-            # Add extra suggestions
-            suggestions.extend(extra_suggestions[club])
+            st.warning(
+                "AI API key is not configured. "
+                "Showing default suggestions."
+            )
 
-            # Budget-based suggestions
-            if budget_value >= 50000:
-                suggestions.append("Grand Finale Event")
-            else:
-                suggestions.append("Mini Talent Showcase")
+            for club in clubs:
 
-            # Participant-based suggestions
-            if participant_count >= 300:
-                suggestions.append("Group Competition")
-            else:
-                suggestions.append("Individual Competition")
+                st.subheader(club)
 
-            # Remove duplicate events
-            suggestions = list(dict.fromkeys(suggestions))
-
-            # Remove events already selected by the user
-            suggestions = [
-                event for event in suggestions
-                if event.strip().lower() not in all_selected_events
-            ]
-
-            # Remove suggestions already shown under another club
-            final_suggestions = []
-
-            for event in suggestions:
-
-                event_key = event.strip().lower()
-
-                if event_key not in globally_suggested:
-                    final_suggestions.append(event)
-                    globally_suggested.add(event_key)
-
-            if final_suggestions:
-
-                for event in final_suggestions:
-                    st.write("💡", event)
-
-            else:
-                st.info("No new suggestions available for this club.")
-
+                for event in event_suggestions[club]:
+                    st.write("•", event)
 
     # ---------------- SELECTED CLUB EVENTS ----------------
 
-    st.divider()
+    st.header("5. Selected Club Events")
 
-    st.header("✅ Selected Club Events")
-
-    any_selected = False
-
-    for club in details["clubs"]:
+    for club in clubs:
 
         with st.expander(club):
 
-            if selected_events[club]:
-
-                any_selected = True
-
-                # Display each selected event only once
-                unique_selected = list(
-                    dict.fromkeys(selected_events[club])
-                )
-
-                for event in unique_selected:
-                    st.write("🎉", event)
-
-            else:
-                st.info("No events selected for this club.")
-
-    if not any_selected:
-        st.warning("You have not selected any club events yet.")
-
+            for event in event_suggestions[club]:
+                st.write("🎯", event)
 
     # ---------------- BUDGET PLANNER ----------------
 
-    st.divider()
+    st.header("6. Budget Planner")
 
-    st.header("💰 Budget Planner")
+    st.write(
+        "Your total fest budget is distributed "
+        "among the following categories."
+    )
 
-    budget_allocation = {
-        "Decoration": 20,
-        "Food": 30,
-        "Prizes": 20,
-        "Marketing": 10,
-        "Management": 20
+    budget_data = {
+        "Category": [
+            "Decoration",
+            "Food",
+            "Prizes",
+            "Marketing",
+            "Management"
+        ],
+
+        "Percentage": [
+            20, 30, 20, 10, 20
+        ]
     }
 
-    budget_data = []
+    df = pd.DataFrame(budget_data)
 
-    for category, percentage in budget_allocation.items():
+    df["Amount"] = (
+        df["Percentage"] / 100 * budget
+    ).astype(int)
 
-        amount = details["budget"] * percentage / 100
-
-        budget_data.append({
-            "Category": category,
-            "Percentage": f"{percentage}%",
-            "Amount (₹)": amount
-        })
-
-    budget_df = pd.DataFrame(budget_data)
-
-    st.subheader("📊 Budget Distribution")
-
-    st.bar_chart(
-        budget_df.set_index("Category")["Amount (₹)"],
-        horizontal=True
-    )
-
-    st.subheader("Budget Breakdown")
-
-    display_df = budget_df.copy()
-
-    display_df["Amount (₹)"] = display_df["Amount (₹)"].apply(
-        lambda x: f"₹{x:,.0f}"
-    )
+    st.subheader("Budget Allocation")
 
     st.dataframe(
-        display_df,
+        df,
         use_container_width=True,
         hide_index=True
     )
 
-    allocated_budget = sum(
-        row["Amount (₹)"] for row in budget_data
+    st.subheader("Budget Visualization")
+
+    st.bar_chart(
+        df,
+        x="Category",
+        y="Amount",
+        horizontal=True
     )
 
-    remaining_budget = details["budget"] - allocated_budget
+    st.subheader("Budget Summary")
 
-    col1, col2, col3 = st.columns(3)
+    allocated = df["Amount"].sum()
+
+    remaining = budget - allocated
+
+    col1, col2 = st.columns(2)
 
     col1.metric(
-        "Total Budget",
-        f"₹{details['budget']:,}"
+        "Allocated Budget",
+        f"₹{allocated:,}"
     )
 
     col2.metric(
-        "Allocated Budget",
-        f"₹{allocated_budget:,.0f}"
-    )
-
-    col3.metric(
         "Remaining Budget",
-        f"₹{remaining_budget:,.0f}"
+        f"₹{remaining:,}"
     )
 
+    if remaining == 0:
+        st.success("Your budget is fully allocated!")
 
-    # ---------------- SMART RECOMMENDATIONS ----------------
+    # ---------------- DOWNLOAD PDF ----------------
 
-    st.divider()
+    st.header("7. Download Fest Report")
 
-    st.header("💡 Smart Recommendations")
+    pdf_buffer = BytesIO()
 
-    if details["budget"] >= 100000:
-        st.success(
-            "Your budget is suitable for large-scale college fest events."
+    pdf = canvas.Canvas(
+        pdf_buffer,
+        pagesize=A4
+    )
+
+    pdf.setFont("Helvetica-Bold", 18)
+
+    pdf.drawString(
+        50, 800,
+        "College Fest Planning Report"
+    )
+
+    pdf.setFont("Helvetica", 12)
+
+    pdf.drawString(
+        50, 760,
+        f"Fest Name: {fest_name}"
+    )
+
+    pdf.drawString(
+        50, 735,
+        f"Total Budget: Rs. {budget}"
+    )
+
+    pdf.drawString(
+        50, 710,
+        f"Duration: {days} Days"
+    )
+
+    pdf.drawString(
+        50, 685,
+        f"Participants: {participants}"
+    )
+
+    y = 640
+
+    pdf.setFont("Helvetica-Bold", 14)
+
+    pdf.drawString(
+        50, y,
+        "Selected Clubs:"
+    )
+
+    y -= 30
+
+    pdf.setFont("Helvetica", 11)
+
+    for club in clubs:
+
+        pdf.drawString(
+            60, y,
+            club
         )
 
-    elif details["budget"] >= 50000:
-        st.info(
-            "Plan a balanced fest with cultural, technical and sports events."
+        y -= 20
+
+    y -= 20
+
+    pdf.setFont("Helvetica-Bold", 14)
+
+    pdf.drawString(
+        50, y,
+        "Budget Allocation:"
+    )
+
+    y -= 30
+
+    pdf.setFont("Helvetica", 11)
+
+    for _, row in df.iterrows():
+
+        pdf.drawString(
+            60,
+            y,
+            f"{row['Category']}: Rs. {row['Amount']}"
         )
 
-    else:
-        st.warning(
-            "Focus on low-cost events and use available college resources."
-        )
+        y -= 20
 
-    if details["participants"] >= 500:
-        st.write(
-            "👥 Arrange additional volunteers and proper crowd management."
-        )
-    else:
-        st.write(
-            "👥 A small volunteer team may be sufficient for event coordination."
-        )
+    y -= 20
 
-    if details["days"] >= 3:
-        st.write(
-            "📅 Distribute events across different days to avoid scheduling conflicts."
-        )
-    else:
-        st.write(
-            "📅 Prepare a clear timetable to complete all events on time."
-        )
+    pdf.drawString(
+        50, y,
+        f"Total Allocated: Rs. {allocated}"
+    )
 
+    y -= 25
 
+    pdf.drawString(
+        50, y,
+        f"Remaining Budget: Rs. {remaining}"
+    )
 
-# ---------------- PROFESSIONAL PDF REPORT ----------------
+    pdf.save()
+
+    pdf_buffer.seek(0)
+
+    st.download_button(
+        label="Download Fest Report PDF",
+        data=pdf_buffer,
+        file_name="College_Fest_Report.pdf",
+        mime="application/pdf"
+    )
+
+# ---------------- FOOTER ----------------
 
 st.divider()
-st.header("📄 Download Professional Fest Report")
 
-def create_pdf():
-
-    details = st.session_state.get("fest_details")
-
-    if not details:
-        st.error("Please submit Fest Details first.")
-        return None
-
-    buffer = BytesIO()
-    pdf = SimpleDocTemplate(
-        buffer,
-        pagesize=letter,
-        rightMargin=40,
-        leftMargin=40,
-        topMargin=65,
-        bottomMargin=45
-    )
-
-    styles = getSampleStyleSheet()
-
-    title_style = ParagraphStyle(
-        "CustomTitle",
-        parent=styles["Title"],
-        fontSize=23,
-        textColor=colors.HexColor("#4338CA"),
-        alignment=1,
-        spaceAfter=12
-    )
-
-    heading_style = ParagraphStyle(
-        "SectionHeading",
-        parent=styles["Heading2"],
-        fontSize=14,
-        textColor=colors.HexColor("#4338CA"),
-        spaceBefore=15,
-        spaceAfter=10
-    )
-
-    normal_style = ParagraphStyle(
-        "CustomNormal",
-        parent=styles["Normal"],
-        fontSize=10,
-        leading=16
-    )
-
-    content = []
-
-    # TITLE
-
-    content.append(
-        Paragraph("COLLEGE FEST REPORT", title_style)
-    )
-
-    content.append(
-        Paragraph(
-            "AI Event Planner | Event Management Report",
-            normal_style
-        )
-    )
-
-    content.append(Spacer(1, 20))
-
-    # FEST DETAILS
-
-    content.append(
-        Paragraph("1. FEST DETAILS", heading_style)
-    )
-
-    details_data = [
-        ["Fest Name", str(details["fest_name"])],
-        ["Total Budget", f"Rs. {details['budget']:,}"],
-        ["Duration", f"{details['days']} Days"],
-        ["Participants", str(details["participants"])],
-        ["Selected Clubs", ", ".join(details["clubs"])]
-    ]
-
-    details_table = Table(
-        details_data,
-        colWidths=[140, 350]
-    )
-
-    details_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (0, -1),
-         colors.HexColor("#E0E7FF")),
-        ("TEXTCOLOR", (0, 0), (-1, -1),
-         colors.HexColor("#1E293B")),
-        ("GRID", (0, 0), (-1, -1), 0.5,
-         colors.HexColor("#CBD5E1")),
-        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-        ("PADDING", (0, 0), (-1, -1), 9),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE")
-    ]))
-
-    content.append(details_table)
-
-    # SELECTED EVENTS
-
-    content.append(
-        Paragraph("2. SELECTED CLUB EVENTS", heading_style)
-    )
-
-    event_data = [["Club Name", "Selected Events"]]
-
-    for club in details["clubs"]:
-
-        unique_events = list(
-            dict.fromkeys(selected_events[club])
-        )
-
-        event_text = (
-            ", ".join(unique_events)
-            if unique_events
-            else "No events selected"
-        )
-
-        event_data.append([
-            club,
-            Paragraph(event_text, normal_style)
-        ])
-
-    event_table = Table(
-        event_data,
-        colWidths=[140, 350]
-    )
-
-    event_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0),
-         colors.HexColor("#4338CA")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("GRID", (0, 0), (-1, -1), 0.5,
-         colors.HexColor("#CBD5E1")),
-        ("ROWBACKGROUNDS", (0, 1), (-1, -1),
-         [colors.white, colors.HexColor("#F1F5F9")]),
-        ("PADDING", (0, 0), (-1, -1), 9),
-        ("VALIGN", (0, 0), (-1, -1), "TOP")
-    ]))
-
-    content.append(event_table)
-
-    # BUDGET DETAILS
-
-    content.append(
-        Paragraph("3. BUDGET BREAKDOWN", heading_style)
-    )
-
-    budget_table_data = [
-        ["Category", "Percentage", "Amount"]
-    ]
-
-    for row in budget_data:
-
-        budget_table_data.append([
-            row["Category"],
-            row["Percentage"],
-            f"Rs. {row['Amount (₹)']:,.0f}"
-        ])
-
-    budget_table = Table(
-        budget_table_data,
-        colWidths=[180, 130, 180]
-    )
-
-    budget_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0),
-         colors.HexColor("#4338CA")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("GRID", (0, 0), (-1, -1), 0.5,
-         colors.HexColor("#CBD5E1")),
-        ("ROWBACKGROUNDS", (0, 1), (-1, -1),
-         [colors.white, colors.HexColor("#F1F5F9")]),
-        ("PADDING", (0, 0), (-1, -1), 9)
-    ]))
-
-    content.append(budget_table)
-
-    # BUDGET SUMMARY
-
-    allocated = sum(
-        row["Amount (₹)"] for row in budget_data
-    )
-
-    remaining = details["budget"] - allocated
-
-    content.append(
-        Paragraph("4. BUDGET SUMMARY", heading_style)
-    )
-
-    summary_data = [
-        ["Total Budget", f"Rs. {details['budget']:,.0f}"],
-        ["Allocated Budget", f"Rs. {allocated:,.0f}"],
-        ["Remaining Budget", f"Rs. {remaining:,.0f}"]
-    ]
-
-    summary_table = Table(
-        summary_data,
-        colWidths=[240, 250]
-    )
-
-    summary_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1),
-         colors.HexColor("#E0E7FF")),
-        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-        ("TEXTCOLOR", (0, 0), (-1, -1),
-         colors.HexColor("#1E293B")),
-        ("GRID", (0, 0), (-1, -1), 0.5,
-         colors.HexColor("#CBD5E1")),
-        ("PADDING", (0, 0), (-1, -1), 10)
-    ]))
-
-    content.append(summary_table)
-
-    # FOOTER
-
-    def add_footer(canvas, doc):
-
-        canvas.saveState()
-
-        canvas.setStrokeColor(
-            colors.HexColor("#4338CA")
-        )
-
-        canvas.line(40, 32, 570, 32)
-
-        canvas.setFont("Helvetica", 8)
-
-        canvas.setFillColor(
-            colors.HexColor("#64748B")
-        )
-
-        canvas.drawString(
-            40, 20, "AI Event Planner - College Fest Report"
-        )
-
-        canvas.drawRightString(
-            570, 20, f"Page {doc.page}"
-        )
-
-        canvas.restoreState()
-
-    pdf.build(
-        content,
-        onFirstPage=add_footer,
-        onLaterPages=add_footer
-    )
-
-    buffer.seek(0)
-
-    return buffer
-
-
-
-    pdf_file = create_pdf()
-
-    if pdf_file:
-        st.download_button(
-            label="📥 Download Professional Fest Report",
-            data=pdf_file,
-            file_name="College_Fest_Report.pdf",
-            mime="application/pdf"
-        )
-
+st.caption(
+    "🎉 AI Event Planner | College Fest Management System"
+)
