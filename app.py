@@ -22,59 +22,23 @@ st.set_page_config(
 
 st.markdown("""
 <style>
-
-.stApp {
-    background: linear-gradient(135deg, #0b1020, #15132b);
-    color: #f1f5f9;
-}
-
-[data-testid="stHeader"] {
-    background: transparent;
-}
-
-[data-testid="stSidebar"] {
-    background-color: #111827;
-}
-
-h1, h2, h3 {
-    color: #c4b5fd !important;
-}
-
-p, label, span {
-    color: #e2e8f0;
-}
-
-.stButton > button {
-    background: linear-gradient(90deg, #7c3aed, #4f46e5);
-    color: white;
-    border: none;
-    border-radius: 10px;
-    padding: 10px 20px;
+div[data-testid="stFormSubmitButton"] button,
+div.stButton > button {
+    background-color: #FF4B4B;
+    color: white !important;
     font-weight: bold;
+    border: none;
 }
-
-.stButton > button:hover {
-    background: #6d28d9;
-    color: white;
-    border: 1px solid #a78bfa;
+div[data-testid="stFormSubmitButton"] button p,
+div.stButton > button p {
+    color: white !important;
 }
-
-[data-testid="stMetric"] {
-    background-color: #1e293b;
-    padding: 18px;
-    border-radius: 12px;
-    border: 1px solid #475569;
+div[data-testid="stAlert"] p {
+    color: #7A3E00 !important;
+    font-weight: 500;
 }
-
-[data-testid="stExpander"] {
-    background-color: #1e293b;
-    border-radius: 10px;
-}
-
 </style>
 """, unsafe_allow_html=True)
-
-
 st.title("🎉 AI Event Planner")
 st.subheader("College Fest Planning System")
 
