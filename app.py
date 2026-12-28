@@ -13,7 +13,7 @@ from io import BytesIO
 # ---------------- PAGE CONFIG ----------------
 
 st.set_page_config(
-    page_title="AI Event Planner",
+    page_title="Smart Event Planner",
     page_icon="🎉",
     layout="wide"
 )
@@ -39,7 +39,7 @@ div[data-testid="stAlert"] p {
 }
 </style>
 """, unsafe_allow_html=True)
-st.title("🎉 AI Event Planner")
+st.title("🎉 Smart Event Planner")
 st.subheader("College Fest Planning System")
 
 st.write("Plan your college fest, select clubs, manage events and track your budget.")
@@ -496,8 +496,7 @@ if st.session_state.submitted:
 
 # ---------------- PROFESSIONAL PDF REPORT ----------------
 
-st.divider()
-st.header("📄 Download Professional Fest Report")
+
 
 def create_pdf():
 
@@ -731,7 +730,7 @@ def create_pdf():
         )
 
         canvas.drawString(
-            40, 20, "AI Event Planner - College Fest Report"
+            40, 20, "Smart Event Planner - College Fest Report"
         )
 
         canvas.drawRightString(
