@@ -171,8 +171,6 @@ with st.form("event_form"):
         "Fest Name",
         placeholder="Enter your college fest name"
     )
-if submit:
-    st.session_state["submitted"] = True
 
 
     budget = st.number_input(
