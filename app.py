@@ -553,7 +553,7 @@ def create_pdf():
 
     content.append(
         Paragraph(
-            "AI Event Planner | Event Management Report",
+            "Smart Event Planner | Event Management Report",
             normal_style
         )
     )
